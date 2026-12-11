@@ -33,6 +33,7 @@ EXPERIENCE_NOTE = ("Candidates may draw examples from paid work, school, volunte
                    "settings. Rate the behavior described, not where it happened.")
 BETWEEN_NOTE = "A 2 or 4 means the answer falls between the anchors above and below it."
 REJECT_REASONS = ["Not job-related", "Unclear wording", "Potentially biased wording", "Duplicate", "Other"]
+STEPS = ["1. Choose a role", "2. Questions & anchors", "3. Review & export"]
 
 st.set_page_config(page_title="Structured Interview Builder", page_icon=str(HERE / "assets/mim-symbol.png"),
                    layout="wide")
@@ -48,6 +49,7 @@ ss.setdefault("metrics", {"sets": 0, "swaps": 0})
 ss.setdefault("swapped_out", Counter())
 ss.setdefault("locked", False)
 ss.setdefault("uid", 0)
+ss.setdefault("step", STEPS[0])    # active tab; buttons below set it to move between steps
 
 
 def approved(comp):
@@ -83,6 +85,18 @@ def sync_from_decision(uid):
     it = find_item(uid)
     it["status"] = ss[f"s_{uid}"]
     ss[f"k_{uid}"] = it["status"] == "Approved"
+
+
+def go_to(step):
+    ss.step = step
+
+
+def choose_role(rid):
+    """Step 1: a role card's button selects the role and opens step 2."""
+    if ss.role_id != rid:
+        ss.role_id = rid
+        reset_role()
+    ss.step = STEPS[1]
 
 
 def reset_role():
@@ -218,15 +232,19 @@ with st.expander("How this tool works (read first)", expanded=True):
         "2. **Questions & anchors**: generate 5 questions from a human-reviewed bank, read the "
         "rating anchors, and check **Keep** on the questions you want. Kept questions stay when you "
         "generate a new set.\n"
-        "3. **Review & export**: final review. Reword, reject (with a reason), or swap any question, "
-        "then download a Word interview guide.\n\n"
-        "Move between steps with the numbered tabs just below. The tool never scores candidates.")
+        "3. **Review & export**: final review. Reword, reject (with a reason), or swap any question. "
+        "Every question must be kept (approved) or rejected before you can download the Word "
+        "interview guide.\n\n"
+        "Use the buttons at the bottom of each step, or the numbered tabs just below, to move between "
+        "steps. The tool never scores candidates.")
 
-tab1, tab2, tab3 = st.tabs(["1. Choose a role", "2. Questions & anchors", "3. Review & export"])
+tab1, tab2, tab3 = st.tabs(STEPS, key="step", on_change="rerun")
 
 # ---- Step 1: role descriptions + selection ----
 with tab1:
     st.subheader("Open roles")
+    st.write("Read the roles below, then click **Build questions for this role** on the one you are "
+             "hiring for. That takes you straight to step 2.")
     cols = st.columns(len(ROLES))
     for col, role in zip(cols, ROLES.values()):
         with col, st.container(border=True):
@@ -235,13 +253,12 @@ with tab1:
             st.markdown("**Key duties**\n" + "\n".join(f"- {d}" for d in role["duties"]))
             st.markdown("**Competencies**\n" + "\n".join(
                 f"- **{c}**: {BANK[c]['definition']}" for c in role["competencies"]))
-
-    st.selectbox("Select a role to build an interview guide for",
-                 options=list(ROLES), format_func=lambda rid: ROLES[rid]["title"],
-                 index=None, placeholder="Choose a role", key="role_id", on_change=reset_role)
-    if ss.role_id:
-        st.success(f"Selected: {ROLES[ss.role_id]['title']}. Next: click **2. Questions & anchors** "
-                   "in the tabs at the top of the page.")
+            chosen = ss.role_id == role["id"]
+            st.button("✓ Selected: continue to step 2" if chosen else "Build questions for this role",
+                      key=f"pick_{role['id']}", type="primary" if chosen else "secondary",
+                      on_click=choose_role, args=(role["id"],), width="stretch",
+                      help="Switching roles clears any questions already generated." if ss.qitems
+                      and not chosen else None)
 
 role = ROLES.get(ss.role_id)
 
@@ -254,7 +271,7 @@ with tab2:
         bank_size = sum(len(approved(c)) for c in role["competencies"])
         st.write(f"Draws {SET_SIZE} questions from {bank_size} reviewed questions in the bank, "
                  "with at least one per competency.")
-        label = "Generate questions" if not ss.qitems else "Generate new set (keeps approved questions)"
+        label = "Generate questions" if not ss.qitems else "Generate new set (kept questions stay)"
         st.button(label, type="primary", on_click=generate_set, disabled=ss.locked)
         if ss.locked:
             st.info("This set is locked because the guide was exported. Every candidate for this "
@@ -276,13 +293,18 @@ with tab2:
         if ss.qitems:
             kept = sum(it["status"] == "Approved" for it in ss.qitems)
             st.info(f"{kept} of {len(ss.qitems)} kept. Check **Keep** on the questions you want, or "
-                    "generate a new set to replace the others. When you're done, click "
-                    "**3. Review & export** at the top of the page for a final review and download.")
+                    "generate a new set to replace the ones you didn't keep. When you're done, continue "
+                    "to step 3 for a final review and download.")
+            st.button("Continue to step 3: Review & export", type="primary", on_click=go_to,
+                      args=(STEPS[2],))
 
 # ---- Step 3: review, swap, export ----
 with tab3:
     if not ss.qitems:
         st.info("Generate questions in step 2 first.")
+    else:
+        st.caption("Kept questions from step 2 arrive here as Approved. Give every question a decision: "
+                   "Approved, or Rejected with a reason. Questions still in Draft block the download.")
     for n, it in enumerate(ss.qitems, start=1):
         uid = it["uid"]
         it["question"] = st.text_area(f"Question {n} ({it['competency']})", it["question"],
@@ -309,15 +331,28 @@ with tab3:
 
     approved_items = [it for it in ss.qitems if it["status"] == "Approved"]
     rejected = [it for it in ss.qitems if it["status"] == "Rejected"] + ss.rejected_log
-    missing_reason = [it for it in ss.qitems if it["status"] == "Rejected" and not it["reason"]]
-    if approved_items and missing_reason:
-        st.warning(f"{len(missing_reason)} rejected question(s) still need a reason before you can export.")
-    elif approved_items:
+    missing_reason = [n for n, it in enumerate(ss.qitems, start=1)
+                      if it["status"] == "Rejected" and not it["reason"]]
+    drafts = [n for n, it in enumerate(ss.qitems, start=1) if it["status"] == "Draft"]
+    blockers = []
+    if drafts:
+        blockers.append(f"Still in Draft: question {', '.join(map(str, drafts))}. Mark each one Approved "
+                        "or Rejected, or swap it for another question.")
+    if missing_reason:
+        blockers.append(f"Rejected without a reason: question {', '.join(map(str, missing_reason))}. "
+                        "Choose a reason for each one.")
+    if not approved_items:
+        blockers.append("No approved questions yet. Approve at least one question.")
+    if ss.qitems:
+        if blockers:
+            st.warning("**The download is locked until every question has a decision.** This keeps the "
+                       "human review step in place: nothing goes into the guide that a person hasn't "
+                       "approved.\n\n" + "\n".join(f"- {b}" for b in blockers))
         st.download_button("Download interview guide (Word) and lock this set",
-                           build_guide_docx(role, approved_items, rejected),
+                           build_guide_docx(role, approved_items, rejected) if not blockers else b"",
                            file_name=f"interview_guide_{role['id']}.docx",
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                           on_click=lock_set)
+                           on_click=lock_set, disabled=bool(blockers), type="primary")
         if ss.locked:
             st.button("Unlock to edit", on_click=lambda: ss.update(locked=False),
                       help="Only unlock if no candidates have been interviewed with this set yet.")

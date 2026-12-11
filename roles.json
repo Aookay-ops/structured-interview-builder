@@ -112,40 +112,42 @@
       "questions": [
         {
           "id": "SC-01",
-          "text": "Tell me about a time you had to tell an outside partner about a change in plans. How did you communicate it, and how did they respond?",
+          "text": "Tell me about a time you had to tell someone outside your team about a change in plans. How did you communicate it, and how did they respond?",
           "status": "approved",
-          "added": "v2",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Tell me about a time you had to tell someone outside your team about a change in plans. How did you communicate it, and how did they respond?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v2, reworded v1.0",
+          "history": [
+            {
+              "text": "Tell me about a time you had to tell an outside partner about a change in plans. How did you communicate it, and how did they respond?",
+              "status": "approved"
+            }
+          ],
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))"
         },
         {
           "id": "SC-02",
-          "text": "Describe a situation where a partner misunderstood information you gave them. What did you do to clear it up?",
+          "text": "Describe a situation where someone you were working with misunderstood information you gave them. What did you do to clear it up?",
           "status": "approved",
-          "added": "v2",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Describe a situation where someone you were working with misunderstood information you gave them. What did you do to clear it up?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v2, reworded v1.0",
+          "history": [
+            {
+              "text": "Describe a situation where a partner misunderstood information you gave them. What did you do to clear it up?",
+              "status": "approved"
+            }
+          ],
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))"
         },
         {
           "id": "SC-03",
-          "text": "Tell me about a time you had to share bad news with a partner or client. How did you prepare, and how did the conversation go?",
+          "text": "Tell me about a time you had to share bad news with someone who was counting on you. How did you prepare, and how did the conversation go?",
           "status": "approved",
-          "added": "v3-draft",
-          "reviewed": "2026-11-14, human reviewer (project owner), approved without edits",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Tell me about a time you had to share bad news with someone who was counting on you. How did you prepare, and how did the conversation go?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v3-draft, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Tell me about a time you had to share bad news with a partner or client. How did you prepare, and how did the conversation go?",
+              "status": "approved"
+            }
+          ]
         },
         {
           "id": "SC-04",
@@ -156,29 +158,29 @@
         },
         {
           "id": "SC-05",
-          "text": "Tell me about a time you kept several partners updated on the same project. How did you decide what each one needed to know, and when?",
+          "text": "Tell me about a time you kept several people or groups updated on the same project. How did you decide what each one needed to know, and when?",
           "status": "approved",
-          "added": "v3-draft",
-          "reviewed": "2026-11-14, human reviewer (project owner), approved without edits",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Tell me about a time you kept several people or groups updated on the same project. How did you decide what each one needed to know, and when?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v3-draft, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Tell me about a time you kept several partners updated on the same project. How did you decide what each one needed to know, and when?",
+              "status": "approved"
+            }
+          ]
         },
         {
           "id": "SC-06",
-          "text": "Describe a time you realized a partner had not received information they needed. What happened, and what did you do?",
+          "text": "Describe a time you realized someone you were working with had not received information they needed. What happened, and what did you do?",
           "status": "approved",
-          "added": "v3-draft",
-          "reviewed": "2026-11-14, human reviewer (project owner), approved without edits",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Describe a time you realized someone you were working with had not received information they needed. What happened, and what did you do?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v3-draft, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Describe a time you realized a partner had not received information they needed. What happened, and what did you do?",
+              "status": "approved"
+            }
+          ]
         }
       ]
     },
@@ -298,20 +300,19 @@
         },
         {
           "id": "AP-02",
-          "text": "Describe a time you delivered the same content to two very different audiences. How did you adjust your approach for each?",
+          "text": "Tell me about a time a plan you had prepared stopped fitting the situation, for example because the people, place, or timing changed. What did you change, and how did it work out?",
           "status": "pending_review",
-          "added": "v2",
-          "reviewed": "2026-11-17: returned to pending_review after competency-sort check (1 or fewer of 4 sorters matched the intended competency); reword and re-test",
-          "proposed_v1_0": {
-            "action": 1,
-            "text": "Tell me about a time a plan you had prepared stopped fitting the situation, for example because the people, place, or timing changed. What did you change, and how did it work out?",
-            "alternate": "Describe a time you had to switch your usual way of doing something because the setting changed. What did you do differently, and why?",
-            "rationale": "Sorters read the original (two audiences) as Group Facilitation. The rewrite drops the group-delivery framing and asks about changing an approach when circumstances change, which is the Adaptability definition.",
-            "anchor_examples": {
-              "3": "Describes a specific change to the plan when the situation shifted; why that change was chosen, or how it turned out, is only partly explained.",
-              "5": "Explains what changed in the situation, why they chose their adjustment, how they carried it out, and the result for the people or task involved."
-            },
-            "after_review": "stay pending_review until the re-sort; approve only if most new sorters match the intended competency"
+          "added": "v2, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (held for re-sort) (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Describe a time you delivered the same content to two very different audiences. How did you adjust your approach for each?",
+              "status": "pending_review"
+            }
+          ],
+          "anchor_examples": {
+            "3": "Describes a specific change to the plan when the situation shifted; why that change was chosen, or how it turned out, is only partly explained.",
+            "5": "Explains what changed in the situation, why they chose their adjustment, how they carried it out, and the result for the people or task involved."
           }
         },
         {
@@ -410,15 +411,16 @@
         },
         {
           "id": "RB-02",
-          "text": "Describe a time a relationship with a partner or client became strained. What did you do to repair it?",
+          "text": "Describe a time a working relationship with someone outside your team became strained. What did you do to repair it?",
           "status": "approved",
-          "added": "v2",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Describe a time a working relationship with someone outside your team became strained. What did you do to repair it?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v2, reworded v1.0",
+          "history": [
+            {
+              "text": "Describe a time a relationship with a partner or client became strained. What did you do to repair it?",
+              "status": "approved"
+            }
+          ],
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))"
         },
         {
           "id": "RB-03",
@@ -429,29 +431,29 @@
         },
         {
           "id": "RB-04",
-          "text": "Describe a time you worked with a partner whose goals were different from yours. How did you find common ground?",
+          "text": "Describe a time you worked with someone outside your team whose goals were different from yours. How did you find common ground?",
           "status": "approved",
-          "added": "v3-draft",
-          "reviewed": "2026-11-14, human reviewer (project owner), approved without edits",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Describe a time you worked with someone outside your team whose goals were different from yours. How did you find common ground?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v3-draft, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Describe a time you worked with a partner whose goals were different from yours. How did you find common ground?",
+              "status": "approved"
+            }
+          ]
         },
         {
           "id": "RB-05",
-          "text": "Tell me about a time you took over an existing partner relationship from someone else. What did you do to build trust?",
+          "text": "Tell me about a time you took over a working relationship that someone else had started. What did you do to build trust?",
           "status": "approved",
-          "added": "v3-draft",
-          "reviewed": "2026-11-14, human reviewer (project owner), approved without edits",
-          "proposed_v1_0": {
-            "action": 2,
-            "text": "Tell me about a time you took over a working relationship that someone else had started. What did you do to build trust?",
-            "rationale": "Setting-neutral wording: removes the assumption of an outside partner or client so candidates can draw on any setting.",
-            "after_review": "approve, edit, or keep the current text"
-          }
+          "added": "v3-draft, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Tell me about a time you took over an existing partner relationship from someone else. What did you do to build trust?",
+              "status": "approved"
+            }
+          ]
         },
         {
           "id": "RB-06",
@@ -478,20 +480,19 @@
         },
         {
           "id": "PC-02",
-          "text": "Describe a time someone raised an objection to something you proposed. How did you respond?",
+          "text": "Tell me about a time you needed someone to agree to an idea they were unsure about. How did you explain it in a way that fit what they cared about, and what did they decide?",
           "status": "pending_review",
-          "added": "v2",
-          "reviewed": "2026-11-17: returned to pending_review after competency-sort check (1 or fewer of 4 sorters matched the intended competency); reword and re-test",
-          "proposed_v1_0": {
-            "action": 1,
-            "text": "Tell me about a time you needed someone to agree to an idea they were unsure about. How did you explain it in a way that fit what they cared about, and what did they decide?",
-            "alternate": "Think of a time you asked someone to say yes to a plan or request they had doubts about. What did you say to help them decide, and what did they decide?",
-            "rationale": "Sorters read the original (an objection) as Adaptability or Learning from Feedback. The rewrite centers on making a case to a decision-maker, which is the Persuasive Communication definition.",
-            "anchor_examples": {
-              "3": "Describes explaining the idea to a specific person and answering one of their concerns, but does not say how the case was shaped to that person's priorities or what was decided.",
-              "5": "Describes learning what the person cared about (for example, cost or staff time), framing the idea around it with a fact or example, answering their concern, and the decision they made."
-            },
-            "after_review": "stay pending_review until the re-sort; approve only if most new sorters match the intended competency"
+          "added": "v2, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (held for re-sort) (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Describe a time someone raised an objection to something you proposed. How did you respond?",
+              "status": "pending_review"
+            }
+          ],
+          "anchor_examples": {
+            "3": "Describes explaining the idea to a specific person and answering one of their concerns, but does not say how the case was shaped to that person's priorities or what was decided.",
+            "5": "Describes learning what the person cared about (for example, cost or staff time), framing the idea around it with a fact or example, answering their concern, and the decision they made."
           }
         },
         {
@@ -540,20 +541,19 @@
         },
         {
           "id": "FT-02",
-          "text": "Describe a time you realized a commitment you made was at risk of slipping. What did you do?",
+          "text": "Tell me about a time you promised someone you would get something done by a certain date. How did you keep track of it, and did you finish on time?",
           "status": "pending_review",
-          "added": "v2",
-          "reviewed": "2026-11-17: returned to pending_review after competency-sort check (1 or fewer of 4 sorters matched the intended competency); reword and re-test",
-          "proposed_v1_0": {
-            "action": 1,
-            "text": "Tell me about a time you promised someone you would get something done by a certain date. How did you keep track of it, and did you finish on time?",
-            "alternate": "Tell me about a time you noticed you might miss a deadline you had promised someone. How had you been tracking it, and what did you do to still deliver?",
-            "rationale": "Sorters read the original (a commitment at risk) as Adaptability. The rewrite asks about the tracking method and on-time completion, which is the Follow-Through definition.",
-            "anchor_examples": {
-              "3": "Names a way of tracking the promise (a list, calendar reminder, or note) and says the task was done, but gives few details about checking progress or the timing.",
-              "5": "Describes the tracking method, checking progress before the date, spotting and handling a risk of slipping, and finishing on time or telling the person early with a new date."
-            },
-            "after_review": "stay pending_review until the re-sort; approve only if most new sorters match the intended competency"
+          "added": "v2, reworded v1.0",
+          "reviewed": "2026-12-11: v1.0 rewording accepted (held for re-sort) (human reviewer: project owner (approved all main wordings in chat 2026-12-10; script run by Claude))",
+          "history": [
+            {
+              "text": "Describe a time you realized a commitment you made was at risk of slipping. What did you do?",
+              "status": "pending_review"
+            }
+          ],
+          "anchor_examples": {
+            "3": "Names a way of tracking the promise (a list, calendar reminder, or note) and says the task was done, but gives few details about checking progress or the timing.",
+            "5": "Describes the tracking method, checking progress before the date, spotting and handling a risk of slipping, and finishing on time or telling the person early with a new date."
           }
         },
         {
