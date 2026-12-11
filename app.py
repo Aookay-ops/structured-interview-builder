@@ -1,10 +1,11 @@
-"""Structured Interview Questions Builder (v0.7, question bank, Word export, mock mode).
+"""Structured Interview Questions Builder (v1.0, question bank, Word export, mock mode).
 
 Synthetic data only. Outputs are drafts, not validated assessment material.
 This tool does not score candidates or make hiring decisions.
 
 Questions come from a competency bank in roles.json. Only human-approved questions
-(status "approved") are ever drawn. Theme lives in .streamlit/config.toml.
+(status "approved") are ever drawn. Draw logic lives in bank.py, shared with the
+validation simulation. Theme lives in .streamlit/config.toml.
 """
 import io
 import json
@@ -14,6 +15,8 @@ from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
+
+import bank as qbank
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml import OxmlElement
@@ -23,7 +26,7 @@ HERE = Path(__file__).parent
 DATA = json.loads((HERE / "roles.json").read_text(encoding="utf-8"))
 ROLES = {r["id"]: r for r in DATA["roles"]}
 BANK = DATA["competencies"]
-SET_SIZE = 5
+SET_SIZE = qbank.SET_SIZE
 NOTE_LINES = 8
 STATUSES = ["Draft", "Approved", "Rejected"]
 EXPERIENCE_NOTE = ("Candidates may draw examples from paid work, school, volunteering, caregiving, or community "
@@ -38,7 +41,7 @@ st.logo(str(HERE / "assets/mim-symbol.png"), size="large")
 # ---- Session state (nothing is saved after the tab closes) ----
 ss = st.session_state
 ss.setdefault("role_id", None)
-ss.setdefault("qitems", [])        # current set: dicts with uid, qid, competency, question, status, reason, note
+ss.setdefault("qitems", [])        # current set: uid, qid, competency, question, examples, status, reason, note
 ss.setdefault("seen", {})          # competency -> question ids already shown this session (no repeats)
 ss.setdefault("rejected_log", [])  # rejected items that were swapped out, kept for the review log
 ss.setdefault("metrics", {"sets": 0, "swaps": 0})
@@ -48,24 +51,38 @@ ss.setdefault("uid", 0)
 
 
 def approved(comp):
-    return [q for q in BANK[comp]["questions"] if q["status"] == "approved"]
+    return qbank.approved(BANK, comp)
 
 
 def new_item(comp, q):
+    """A question in the current set. Widget keys are seeded here so step 2 (Keep) and
+    step 3 (Decision) always show the same status."""
     ss.uid += 1
     ss.seen.setdefault(comp, set()).add(q["id"])
-    return {"uid": ss.uid, "qid": q["id"], "competency": comp, "question": q["text"],
-            "status": "Draft", "reason": None, "note": ""}
+    uid = ss.uid
+    ss[f"k_{uid}"], ss[f"s_{uid}"] = False, "Draft"
+    return {"uid": uid, "qid": q["id"], "competency": comp, "question": q["text"],
+            "examples": q.get("anchor_examples", {}), "status": "Draft", "reason": None, "note": ""}
 
 
-def draw(comp, exclude):
-    """One approved question from comp, not in exclude, unseen if possible (cycles once the bank runs out)."""
-    pool = [q for q in approved(comp) if q["id"] not in exclude]
-    unseen = [q for q in pool if q["id"] not in ss.seen.get(comp, set())]
-    if not unseen and pool:  # bank exhausted for this competency: start a new cycle
-        ss.seen[comp] = {i for i in exclude}
-        unseen = pool
-    return random.choice(unseen) if unseen else None
+def find_item(uid):
+    return next(it for it in ss.qitems if it["uid"] == uid)
+
+
+def sync_from_keep(uid):
+    """Step 2: the Keep box approves a question (or returns it to Draft)."""
+    it = find_item(uid)
+    it["status"] = "Approved" if ss[f"k_{uid}"] else "Draft"
+    if it["status"] == "Approved":
+        it["reason"], it["note"] = None, ""
+    ss[f"s_{uid}"] = it["status"]
+
+
+def sync_from_decision(uid):
+    """Step 3: the Decision radio updates the Keep box in step 2."""
+    it = find_item(uid)
+    it["status"] = ss[f"s_{uid}"]
+    ss[f"k_{uid}"] = it["status"] == "Approved"
 
 
 def reset_role():
@@ -86,20 +103,9 @@ def generate_set():
         if it["status"] != "Approved":
             log_if_rejected(it)
             ss.swapped_out[it["qid"]] += 1
-    items = list(keep)
-    used = {it["qid"] for it in items}
-    for comp in role["competencies"]:  # coverage rule
-        if not any(it["competency"] == comp for it in items):
-            q = draw(comp, used)
-            if q:
-                items.append(new_item(comp, q)); used.add(q["id"])
-    while len(items) < SET_SIZE:  # fill the rest at random
-        comps = [c for c in role["competencies"] if any(q["id"] not in used for q in approved(c))]
-        if not comps:
-            break
-        comp = random.choice(comps)
-        q = draw(comp, used)
-        items.append(new_item(comp, q)); used.add(q["id"])
+    picks = qbank.fill_set(role["competencies"], BANK, [(it["competency"], it["qid"]) for it in keep],
+                           ss.seen, random, SET_SIZE)
+    items = keep + [new_item(comp, q) for comp, q in picks]
     order = {c: i for i, c in enumerate(role["competencies"])}
     ss.qitems = sorted(items, key=lambda it: order[it["competency"]])
     ss.metrics["sets"] += 1
@@ -108,7 +114,7 @@ def generate_set():
 def swap(uid):
     i = next(k for k, it in enumerate(ss.qitems) if it["uid"] == uid)
     old = ss.qitems[i]
-    q = draw(old["competency"], {it["qid"] for it in ss.qitems})
+    q = qbank.draw(BANK, old["competency"], {it["qid"] for it in ss.qitems}, ss.seen, random)
     if q is None:
         st.toast(f"No other approved questions for {old['competency']} yet.")
         return
@@ -161,6 +167,10 @@ def build_guide_docx(role, approved_items, rejected):
         for level, text in BANK[it["competency"]]["anchors"].items():
             row = table.add_row().cells
             row[0].text, row[1].text = level, text
+            if it["examples"].get(level):
+                ex = row[1].add_paragraph()
+                ex.add_run("Example for this question: ").bold = True
+                ex.add_run(it["examples"][level]).italic = True
         table.columns[0].width, table.columns[1].width = Inches(0.8), Inches(5.7)
         for row in table.rows:
             row.cells[0].width, row.cells[1].width = Inches(0.8), Inches(5.7)
@@ -205,10 +215,11 @@ with st.expander("How this tool works (read first)", expanded=True):
         "opening gets the same job-related questions, rated against the same descriptions of weak, "
         "solid, and strong answers.\n\n"
         "1. **Choose a role** to see its duties and the competencies the interview measures.\n"
-        "2. **Questions & anchors**: generate 5 questions from a human-reviewed bank and read the "
-        "rating anchors.\n"
-        "3. **Review & export**: approve, reword, reject (with a reason), or swap each question, then "
-        "download a Word interview guide.\n\n"
+        "2. **Questions & anchors**: generate 5 questions from a human-reviewed bank, read the "
+        "rating anchors, and check **Keep** on the questions you want. Kept questions stay when you "
+        "generate a new set.\n"
+        "3. **Review & export**: final review. Reword, reject (with a reason), or swap any question, "
+        "then download a Word interview guide.\n\n"
         "Move between steps with the numbered tabs just below. The tool never scores candidates.")
 
 tab1, tab2, tab3 = st.tabs(["1. Choose a role", "2. Questions & anchors", "3. Review & export"])
@@ -251,12 +262,22 @@ with tab2:
         if ss.qitems:
             st.caption(EXPERIENCE_NOTE + " " + BETWEEN_NOTE)
         for it in ss.qitems:
-            with st.expander(f"[{it['competency']}] {it['question']}"):
-                for level, text in BANK[it["competency"]]["anchors"].items():
-                    st.write(f"**{level}**: {text}")
+            c1, c2 = st.columns([6, 1], vertical_alignment="center")
+            with c1:
+                with st.expander(f"[{it['competency']}] {it['question']}"):
+                    for level, text in BANK[it["competency"]]["anchors"].items():
+                        st.write(f"**{level}**: {text}")
+                        if it["examples"].get(level):
+                            st.caption(f"Example for this question: {it['examples'][level]}")
+            with c2:
+                st.checkbox("Keep", key=f"k_{it['uid']}", on_change=sync_from_keep, args=(it["uid"],),
+                            disabled=ss.locked, help="Keep this question. Kept questions stay when you "
+                            "generate a new set.")
         if ss.qitems:
-            st.info("Next: click **3. Review & export** at the top of the page to approve the questions "
-                    "you want to keep. Approved questions stay when you generate a new set.")
+            kept = sum(it["status"] == "Approved" for it in ss.qitems)
+            st.info(f"{kept} of {len(ss.qitems)} kept. Check **Keep** on the questions you want, or "
+                    "generate a new set to replace the others. When you're done, click "
+                    "**3. Review & export** at the top of the page for a final review and download.")
 
 # ---- Step 3: review, swap, export ----
 with tab3:
@@ -268,8 +289,8 @@ with tab3:
                                       key=f"q_{uid}", disabled=ss.locked)
         c1, c2 = st.columns([4, 1])
         with c1:
-            it["status"] = st.radio("Decision", STATUSES, index=STATUSES.index(it["status"]),
-                                    horizontal=True, key=f"s_{uid}", disabled=ss.locked)
+            it["status"] = st.radio("Decision", STATUSES, horizontal=True, key=f"s_{uid}",
+                                    on_change=sync_from_decision, args=(uid,), disabled=ss.locked)
         with c2:
             st.button("Swap question", key=f"swap_{uid}", on_click=swap, args=(uid,),
                       disabled=ss.locked or it["status"] == "Approved",
