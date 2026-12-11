@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "seed": 563,
+    "sets_per_role": 1000,
+    "python": "3.13.18",
+    "bank_fingerprint": "a5f23710dc358fff"
+  },
+  "summary": {
+    "program-coordinator": {
+      "sets": 1000,
+      "sets_passing_all_checks": 1000,
+      "failures_by_check": {},
+      "approved_questions_available": 18,
+      "questions_drawn_at_least_once": 18,
+      "least_drawn": 222,
+      "most_drawn": 301
+    },
+    "workshop-facilitator": {
+      "sets": 1000,
+      "sets_passing_all_checks": 1000,
+      "failures_by_check": {},
+      "approved_questions_available": 17,
+      "questions_drawn_at_least_once": 17,
+      "least_drawn": 257,
+      "most_drawn": 350
+    },
+    "partnerships-outreach-specialist": {
+      "sets": 1000,
+      "sets_passing_all_checks": 1000,
+      "failures_by_check": {},
+      "approved_questions_available": 16,
+      "questions_drawn_at_least_once": 16,
+      "least_drawn": 244,
+      "most_drawn": 353
+    }
+  }
+}
